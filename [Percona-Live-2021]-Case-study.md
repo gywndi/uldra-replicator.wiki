@@ -118,6 +118,116 @@ rm -rf binlog.info
 java -jar target/uldra-replicator-0.0.1.jar --config-file="uldra-config.yml"
 ```
 
+## Test query
+```sql
+##########################
+## Insert source table
+##########################
+insert into origin.s_user values ('user01', 'user01-name', 'user01@email.com', '00000-01', 'street01', now(), now());
+insert into origin.s_user values ('user02', 'user02-name', 'user02@email.com', '00000-02', 'street02', now(), now());
+insert into origin.s_user values ('user03', 'user03-name', 'user03@email.com', '00000-03', 'street03', now(), now());
+insert into origin.s_user values ('user04', 'user04-name', 'user04@email.com', '00000-04', 'street04', now(), now());
+insert into origin.s_user values ('user05', 'user05-name', 'user05@email.com', '00000-05', 'street05', now(), now());
+insert into origin.s_user values ('user06', 'user06-name', 'user06@email.com', '00000-06', 'street06', now(), now());
+insert into origin.s_user values ('user07', 'user07-name', 'user07@email.com', '00000-07', 'street07', now(), now());
+insert into origin.s_user values ('user08', 'user08-name', 'user08@email.com', '00000-08', 'street08', now(), now());
+insert into origin.s_user values ('user09', 'user09-name', 'user09@email.com', '00000-09', 'street09', now(), now());
+
+## Result
+select * from target.t_user_name;
++--------+-------------+---------------------+---------------------+
+| userid | name        | reg_dttm            | mod_tmsp            |
++--------+-------------+---------------------+---------------------+
+| user01 | user01-name | 2021-04-22 16:15:01 | 2021-04-22 16:15:01 |
+| user02 | user02-name | 2021-04-22 16:15:01 | 2021-04-22 16:15:01 |
+| user03 | user03-name | 2021-04-22 16:15:01 | 2021-04-22 16:15:01 |
+| user04 | user04-name | 2021-04-22 16:15:01 | 2021-04-22 16:15:01 |
+| user05 | user05-name | 2021-04-22 16:15:01 | 2021-04-22 16:15:01 |
+| user06 | user06-name | 2021-04-22 16:15:01 | 2021-04-22 16:15:01 |
+| user07 | user07-name | 2021-04-22 16:15:01 | 2021-04-22 16:15:01 |
+| user08 | user08-name | 2021-04-22 16:15:01 | 2021-04-22 16:15:01 |
+| user09 | user09-name | 2021-04-22 16:15:02 | 2021-04-22 16:15:02 |
++--------+-------------+---------------------+---------------------+
+
+select * from target.t_user_contact;
++--------+------------------+----------+----------+---------------------+---------------------+
+| userid | email            | phone    | addr     | reg_dttm            | mod_tmsp            |
++--------+------------------+----------+----------+---------------------+---------------------+
+| user01 | user01@email.com | 00000-01 | street01 | 2021-04-22 16:15:01 | 2021-04-22 16:15:01 |
+| user02 | user02@email.com | 00000-02 | street02 | 2021-04-22 16:15:01 | 2021-04-22 16:15:01 |
+| user03 | user03@email.com | 00000-03 | street03 | 2021-04-22 16:15:01 | 2021-04-22 16:15:01 |
+| user04 | user04@email.com | 00000-04 | street04 | 2021-04-22 16:15:01 | 2021-04-22 16:15:01 |
+| user05 | user05@email.com | 00000-05 | street05 | 2021-04-22 16:15:01 | 2021-04-22 16:15:01 |
+| user06 | user06@email.com | 00000-06 | street06 | 2021-04-22 16:15:01 | 2021-04-22 16:15:01 |
+| user07 | user07@email.com | 00000-07 | street07 | 2021-04-22 16:15:01 | 2021-04-22 16:15:01 |
+| user08 | user08@email.com | 00000-08 | street08 | 2021-04-22 16:15:01 | 2021-04-22 16:15:01 |
+| user09 | user09@email.com | 00000-09 | street09 | 2021-04-22 16:15:02 | 2021-04-22 16:15:02 |
++--------+------------------+----------+----------+---------------------+---------------------+
+
+##########################
+## Update source table
+##########################
+## Update single column
+update origin.s_user set phone = '1111-01' limit 3;
+
+## Result
+select * from target.t_user_contact;
++--------+------------------+----------+----------+---------------------+---------------------+
+| userid | email            | phone    | addr     | reg_dttm            | mod_tmsp            |
++--------+------------------+----------+----------+---------------------+---------------------+
+| user01 | user01@email.com | 1111-01  | street01 | 2021-04-22 16:15:01 | 2021-04-22 16:15:01 |
+| user02 | user02@email.com | 1111-01  | street02 | 2021-04-22 16:15:01 | 2021-04-22 16:15:01 |
+| user03 | user03@email.com | 1111-01  | street03 | 2021-04-22 16:15:01 | 2021-04-22 16:15:01 |
+| user04 | user04@email.com | 00000-04 | street04 | 2021-04-22 16:15:01 | 2021-04-22 16:15:01 |
+| user05 | user05@email.com | 00000-05 | street05 | 2021-04-22 16:15:01 | 2021-04-22 16:15:01 |
+| user06 | user06@email.com | 00000-06 | street06 | 2021-04-22 16:15:01 | 2021-04-22 16:15:01 |
+| user07 | user07@email.com | 00000-07 | street07 | 2021-04-22 16:15:01 | 2021-04-22 16:15:01 |
+| user08 | user08@email.com | 00000-08 | street08 | 2021-04-22 16:15:01 | 2021-04-22 16:15:01 |
+| user09 | user09@email.com | 00000-09 | street09 | 2021-04-22 16:15:02 | 2021-04-22 16:15:02 |
++--------+------------------+----------+----------+---------------------+---------------------+
+
+## Update multi-columns
+update origin.s_user set name=concat(userid, '-newname'), phone = '2222-01' limit 3;
+select * from target.t_user_name;
++--------+----------------+---------------------+---------------------+
+| userid | name           | reg_dttm            | mod_tmsp            |
++--------+----------------+---------------------+---------------------+
+| user01 | user01-newname | 2021-04-22 16:15:01 | 2021-04-22 16:15:01 |
+| user02 | user02-newname | 2021-04-22 16:15:01 | 2021-04-22 16:15:01 |
+| user03 | user03-newname | 2021-04-22 16:15:01 | 2021-04-22 16:15:01 |
+| user04 | user04-name    | 2021-04-22 16:15:01 | 2021-04-22 16:15:01 |
+| user05 | user05-name    | 2021-04-22 16:15:01 | 2021-04-22 16:15:01 |
+| user06 | user06-name    | 2021-04-22 16:15:01 | 2021-04-22 16:15:01 |
+| user07 | user07-name    | 2021-04-22 16:15:01 | 2021-04-22 16:15:01 |
+| user08 | user08-name    | 2021-04-22 16:15:01 | 2021-04-22 16:15:01 |
+| user09 | user09-name    | 2021-04-22 16:15:02 | 2021-04-22 16:15:02 |
++--------+----------------+---------------------+---------------------+
+
+## Result
+select * from target.t_user_contact;
++--------+------------------+----------+----------+---------------------+---------------------+
+| userid | email            | phone    | addr     | reg_dttm            | mod_tmsp            |
++--------+------------------+----------+----------+---------------------+---------------------+
+| user01 | user01@email.com | 2222-01  | street01 | 2021-04-22 16:15:01 | 2021-04-22 16:15:01 |
+| user02 | user02@email.com | 2222-01  | street02 | 2021-04-22 16:15:01 | 2021-04-22 16:15:01 |
+| user03 | user03@email.com | 2222-01  | street03 | 2021-04-22 16:15:01 | 2021-04-22 16:15:01 |
+| user04 | user04@email.com | 00000-04 | street04 | 2021-04-22 16:15:01 | 2021-04-22 16:15:01 |
+| user05 | user05@email.com | 00000-05 | street05 | 2021-04-22 16:15:01 | 2021-04-22 16:15:01 |
+| user06 | user06@email.com | 00000-06 | street06 | 2021-04-22 16:15:01 | 2021-04-22 16:15:01 |
+| user07 | user07@email.com | 00000-07 | street07 | 2021-04-22 16:15:01 | 2021-04-22 16:15:01 |
+| user08 | user08@email.com | 00000-08 | street08 | 2021-04-22 16:15:01 | 2021-04-22 16:15:01 |
+| user09 | user09@email.com | 00000-09 | street09 | 2021-04-22 16:15:02 | 2021-04-22 16:15:02 |
++--------+------------------+----------+----------+---------------------+---------------------+
+
+##########################
+## Update source table
+##########################
+```
+
+## Select on source database
+```sql
+```
+
 # Merge data for delivery
 
 # Data transfer to Shard DB
