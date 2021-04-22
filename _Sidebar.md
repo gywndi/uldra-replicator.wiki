@@ -1,1 +1,1 @@
-- [Getting started](https://github.com/sysown/proxysql/wiki#getting-started)
+- [Separate data for delivery](Separate-data-for-delivery)
