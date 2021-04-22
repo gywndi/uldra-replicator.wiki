@@ -431,4 +431,430 @@ mysql> select * from target.t_user_all_info;
 
 # Data transfer to Shard DB
 
+## Table schema
+```sql
+## origin schema
+DROP DATABASE IF EXISTS origin;
+CREATE DATABASE origin;
+USE origin;
+CREATE TABLE `s_user` (
+  `userid` varchar(10) NOT NULL,
+  `name` varchar(20) DEFAULT ' ',
+  `email` varchar(50) DEFAULT ' ',
+  `phone` varchar(20) DEFAULT ' ',
+  `addr` varchar(100) DEFAULT ' ',
+  `reg_dttm` datetime DEFAULT NULL,
+  `mod_tmsp` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`userid`)
+) ENGINE=InnoDB;
+
+## target01 schema
+DROP DATABASE IF EXISTS target01;
+CREATE DATABASE target01;
+USE target01;
+CREATE TABLE `t_user` (
+  `userid` varchar(10) NOT NULL,
+  `name` varchar(20) DEFAULT ' ',
+  `email` varchar(50) DEFAULT ' ',
+  `phone` varchar(20) DEFAULT ' ',
+  `addr` varchar(100) DEFAULT ' ',
+  `reg_dttm` datetime,
+  `mod_tmsp` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`userid`)
+);
+
+CREATE TABLE `t_user_name` (
+  `userid` varchar(10) NOT NULL,
+  `name` varchar(20) DEFAULT ' ',
+  `reg_dttm` datetime,
+  `mod_tmsp` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`userid`)
+);
+
+## target02 schema
+DROP DATABASE IF EXISTS target02;
+CREATE DATABASE target02;
+USE target02;
+CREATE TABLE `t_user` (
+  `userid` varchar(10) NOT NULL,
+  `name` varchar(20) DEFAULT ' ',
+  `email` varchar(50) DEFAULT ' ',
+  `phone` varchar(20) DEFAULT ' ',
+  `addr` varchar(100) DEFAULT ' ',
+  `reg_dttm` datetime,
+  `mod_tmsp` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`userid`)
+);
+
+CREATE TABLE `t_user_name` (
+  `userid` varchar(10) NOT NULL,
+  `name` varchar(20) DEFAULT ' ',
+  `reg_dttm` datetime,
+  `mod_tmsp` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`userid`)
+);
+
+reset master;
+```
+
+## uldra-config.yml
+```yaml
+workerCount: 16
+wokerQueueSize: 5000
+
+binlogServer: 127.0.0.1:3306
+binlogServerID: 5
+binlogServerUsername: repl
+binlogServerPassword: repl
+binlogInfoFile: "binlog.info"
+
+binlogPolicies:
+- name: origin.s_user
+  groupKey: userid
+  replicatPolicies:
+  - name: "t_user"
+  - name: "t_user_name"
+    upsertMode: true
+    colums: ["userid", "name", "reg_dttm", "mod_tmsp"]
+
+dataSources:
+- !!org.apache.commons.dbcp2.BasicDataSource
+  url: jdbc:mysql://127.0.0.1:3306/target01?autoReconnect=true&useSSL=false&sessionVariables=SQL_MODE='NO_AUTO_VALUE_ON_ZERO'
+  username: target01
+  password: target01
+  maxTotal: 30
+  maxWaitMillis: 100
+  validationQuery: SELECT 1
+  testOnBorrow: false
+  testOnReturn: false
+  testWhileIdle: true
+  timeBetweenEvictionRunsMillis: 60000
+  minEvictableIdleTimeMillis : 1200000
+  numTestsPerEvictionRun : 10
+- !!org.apache.commons.dbcp2.BasicDataSource
+  url: jdbc:mysql://127.0.0.1:3306/target02?autoReconnect=true&useSSL=false&sessionVariables=SQL_MODE='NO_AUTO_VALUE_ON_ZERO'
+  username: target02
+  password: target02
+  maxTotal: 30
+  maxWaitMillis: 100
+  validationQuery: SELECT 1
+  testOnBorrow: false
+  testOnReturn: false
+  testWhileIdle: true
+  timeBetweenEvictionRunsMillis: 60000
+  minEvictableIdleTimeMillis : 1200000
+  numTestsPerEvictionRun : 10
+```
+
+## start uldra-replicator
+```bash
+rm -rf binlog.info
+java -jar target/uldra-replicator-0.0.1.jar --config-file="uldra-config.yml"
+```
+
+## Test query
+```sql
+##############################
+## Insert source table: s_user
+##############################
+mysql> insert into origin.s_user values ('user01', 'user01-name', 'user01@email.com', '00000-01', 'street01', now(), now());
+mysql> insert into origin.s_user values ('user02', 'user02-name', 'user02@email.com', '00000-02', 'street02', now(), now());
+mysql> insert into origin.s_user values ('user03', 'user03-name', 'user03@email.com', '00000-03', 'street03', now(), now());
+mysql> insert into origin.s_user values ('user04', 'user04-name', 'user04@email.com', '00000-04', 'street04', now(), now());
+mysql> insert into origin.s_user values ('user05', 'user05-name', 'user05@email.com', '00000-05', 'street05', now(), now());
+mysql> insert into origin.s_user values ('user06', 'user06-name', 'user06@email.com', '00000-06', 'street06', now(), now());
+mysql> insert into origin.s_user values ('user07', 'user07-name', 'user07@email.com', '00000-07', 'street07', now(), now());
+mysql> insert into origin.s_user values ('user08', 'user08-name', 'user08@email.com', '00000-08', 'street08', now(), now());
+mysql> insert into origin.s_user values ('user09', 'user09-name', 'user09@email.com', '00000-09', 'street09', now(), now());
+
+## Result
+mysql> select * from target01.t_user;
++--------+-------------+------------------+----------+----------+---------------------+---------------------+
+| userid | name        | email            | phone    | addr     | reg_dttm            | mod_tmsp            |
++--------+-------------+------------------+----------+----------+---------------------+---------------------+
+| user01 | user01-name | user01@email.com | 00000-01 | street01 | 2021-04-22 20:47:08 | 2021-04-22 20:47:08 |
+| user02 | user02-name | user02@email.com | 00000-02 | street02 | 2021-04-22 20:47:08 | 2021-04-22 20:47:08 |
+| user03 | user03-name | user03@email.com | 00000-03 | street03 | 2021-04-22 20:47:08 | 2021-04-22 20:47:08 |
+| user08 | user08-name | user08@email.com | 00000-08 | street08 | 2021-04-22 20:47:08 | 2021-04-22 20:47:08 |
+| user09 | user09-name | user09@email.com | 00000-09 | street09 | 2021-04-22 20:47:08 | 2021-04-22 20:47:08 |
++--------+-------------+------------------+----------+----------+---------------------+---------------------+
+5 rows in set (0.00 sec)
+
+mysql> select * from target01.t_user_name;
++--------+-------------+---------------------+---------------------+
+| userid | name        | reg_dttm            | mod_tmsp            |
++--------+-------------+---------------------+---------------------+
+| user01 | user01-name | 2021-04-22 20:47:08 | 2021-04-22 20:47:08 |
+| user02 | user02-name | 2021-04-22 20:47:08 | 2021-04-22 20:47:08 |
+| user03 | user03-name | 2021-04-22 20:47:08 | 2021-04-22 20:47:08 |
+| user08 | user08-name | 2021-04-22 20:47:08 | 2021-04-22 20:47:08 |
+| user09 | user09-name | 2021-04-22 20:47:08 | 2021-04-22 20:47:08 |
++--------+-------------+---------------------+---------------------+
+5 rows in set (0.01 sec)
+
+mysql> select * from target02.t_user;
++--------+-------------+------------------+----------+----------+---------------------+---------------------+
+| userid | name        | email            | phone    | addr     | reg_dttm            | mod_tmsp            |
++--------+-------------+------------------+----------+----------+---------------------+---------------------+
+| user04 | user04-name | user04@email.com | 00000-04 | street04 | 2021-04-22 20:47:08 | 2021-04-22 20:47:08 |
+| user05 | user05-name | user05@email.com | 00000-05 | street05 | 2021-04-22 20:47:08 | 2021-04-22 20:47:08 |
+| user06 | user06-name | user06@email.com | 00000-06 | street06 | 2021-04-22 20:47:08 | 2021-04-22 20:47:08 |
+| user07 | user07-name | user07@email.com | 00000-07 | street07 | 2021-04-22 20:47:08 | 2021-04-22 20:47:08 |
++--------+-------------+------------------+----------+----------+---------------------+---------------------+
+4 rows in set (0.00 sec)
+
+mysql> select * from target02.t_user_name;
++--------+-------------+---------------------+---------------------+
+| userid | name        | reg_dttm            | mod_tmsp            |
++--------+-------------+---------------------+---------------------+
+| user04 | user04-name | 2021-04-22 20:47:08 | 2021-04-22 20:47:08 |
+| user05 | user05-name | 2021-04-22 20:47:08 | 2021-04-22 20:47:08 |
+| user06 | user06-name | 2021-04-22 20:47:08 | 2021-04-22 20:47:08 |
+| user07 | user07-name | 2021-04-22 20:47:08 | 2021-04-22 20:47:08 |
++--------+-------------+---------------------+---------------------+
+4 rows in set (0.01 sec)
+
+##########################
+## Update source table
+##########################
+mysql> update origin.s_user set name = concat(userid, '-newname') order by rand() limit 3;
+Query OK, 3 rows affected (0.02 sec)
+Rows matched: 3  Changed: 3  Warnings: 0
+
+## Result
+mysql> select * from target01.t_user;
++--------+----------------+------------------+----------+----------+---------------------+---------------------+
+| userid | name           | email            | phone    | addr     | reg_dttm            | mod_tmsp            |
++--------+----------------+------------------+----------+----------+---------------------+---------------------+
+| user01 | user01-name    | user01@email.com | 00000-01 | street01 | 2021-04-22 20:47:08 | 2021-04-22 20:47:08 |
+| user02 | user02-newname | user02@email.com | 00000-02 | street02 | 2021-04-22 20:47:08 | 2021-04-22 20:47:08 |
+| user03 | user03-name    | user03@email.com | 00000-03 | street03 | 2021-04-22 20:47:08 | 2021-04-22 20:47:08 |
+| user08 | user08-name    | user08@email.com | 00000-08 | street08 | 2021-04-22 20:47:08 | 2021-04-22 20:47:08 |
+| user09 | user09-name    | user09@email.com | 00000-09 | street09 | 2021-04-22 20:47:08 | 2021-04-22 20:47:08 |
++--------+----------------+------------------+----------+----------+---------------------+---------------------+
+5 rows in set (0.00 sec)
+
+mysql> select * from target01.t_user_name;
++--------+----------------+---------------------+---------------------+
+| userid | name           | reg_dttm            | mod_tmsp            |
++--------+----------------+---------------------+---------------------+
+| user01 | user01-name    | 2021-04-22 20:47:08 | 2021-04-22 20:47:08 |
+| user02 | user02-newname | 2021-04-22 20:47:08 | 2021-04-22 20:47:08 |
+| user03 | user03-name    | 2021-04-22 20:47:08 | 2021-04-22 20:47:08 |
+| user08 | user08-name    | 2021-04-22 20:47:08 | 2021-04-22 20:47:08 |
+| user09 | user09-name    | 2021-04-22 20:47:08 | 2021-04-22 20:47:08 |
++--------+----------------+---------------------+---------------------+
+5 rows in set (0.00 sec)
+
+mysql> select * from target02.t_user;
++--------+----------------+------------------+----------+----------+---------------------+---------------------+
+| userid | name           | email            | phone    | addr     | reg_dttm            | mod_tmsp            |
++--------+----------------+------------------+----------+----------+---------------------+---------------------+
+| user04 | user04-name    | user04@email.com | 00000-04 | street04 | 2021-04-22 20:47:08 | 2021-04-22 20:47:08 |
+| user05 | user05-newname | user05@email.com | 00000-05 | street05 | 2021-04-22 20:47:08 | 2021-04-22 20:47:08 |
+| user06 | user06-newname | user06@email.com | 00000-06 | street06 | 2021-04-22 20:47:08 | 2021-04-22 20:47:08 |
+| user07 | user07-name    | user07@email.com | 00000-07 | street07 | 2021-04-22 20:47:08 | 2021-04-22 20:47:08 |
++--------+----------------+------------------+----------+----------+---------------------+---------------------+
+4 rows in set (0.00 sec)
+
+mysql> select * from target02.t_user_name;
++--------+----------------+---------------------+---------------------+
+| userid | name           | reg_dttm            | mod_tmsp            |
++--------+----------------+---------------------+---------------------+
+| user04 | user04-name    | 2021-04-22 20:47:08 | 2021-04-22 20:47:08 |
+| user05 | user05-newname | 2021-04-22 20:47:08 | 2021-04-22 20:47:08 |
+| user06 | user06-newname | 2021-04-22 20:47:08 | 2021-04-22 20:47:08 |
+| user07 | user07-name    | 2021-04-22 20:47:08 | 2021-04-22 20:47:08 |
++--------+----------------+---------------------+---------------------+
+4 rows in set (0.00 sec)
+
+##########################
+## Delete source table
+##########################
+mysql> delete from origin.s_user ;
+Query OK, 9 rows affected (0.01 sec)
+
+## Result
+mysql> select * from target01.t_user;
+Empty set (0.00 sec)
+
+mysql> select * from target02.t_user;
+Empty set (0.00 sec)
+
+mysql> select * from target01.t_user_name;
+Empty set (0.01 sec)
+
+mysql> select * from target02.t_user_name;
+Empty set (0.00 sec)
+```
+
 # Change content while passing data
+
+## Table schema
+```sql
+## origin schema
+DROP DATABASE IF EXISTS origin;
+CREATE DATABASE origin;
+USE origin;
+CREATE TABLE `s_user` (
+  `userid` varchar(10) NOT NULL,
+  `name` varchar(20) DEFAULT ' ',
+  `email` varchar(50) DEFAULT ' ',
+  `phone` varchar(20) DEFAULT ' ',
+  `addr` varchar(100) DEFAULT ' ',
+  `reg_dttm` datetime DEFAULT NULL,
+  `mod_tmsp` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`userid`)
+) ENGINE=InnoDB;
+
+## target schema
+DROP DATABASE IF EXISTS target;
+CREATE DATABASE target;
+USE target;
+CREATE TABLE `t_user_newname` (
+`userid` varchar(10) NOT NULL,
+`newname` varchar(20) DEFAULT ' ',
+`reg_dttm` datetime,
+`mod_tmsp` timestamp NULL DEFAULT NULL,
+PRIMARY KEY (`userid`)
+);
+reset master;
+```
+
+## RowHandlerCustom.java
+```java
+package net.gywn.binlog.custom;
+
+import net.gywn.binlog.handler.RowHandler;
+import net.gywn.binlog.beans.BinlogOperation;
+
+public class RowHandlerCustom implements RowHandler {
+
+	@Override
+	public void init() {
+		// TODO Auto-generated method stub
+	}
+
+	@Override
+	public void modify(final BinlogOperation operation) {
+		String nameOrigin = operation.getDatMap().get("name");
+		String addrOrigin = operation.getDatMap().get("addr");
+		String newname = String.format("%s:%s", nameOrigin, addrOrigin);
+		operation.getDatMap().put("newname", newname);
+	}
+}
+
+```
+
+## uldra-config.yml
+```yaml
+workerCount: 16
+wokerQueueSize: 5000
+
+binlogServer: 127.0.0.1:3306
+binlogServerID: 5
+binlogServerUsername: repl
+binlogServerPassword: repl
+binlogInfoFile: "binlog.info"
+
+binlogPolicies:
+- name: origin.s_user
+  groupKey: userid
+  rowHandlerClassName: "net.gywn.binlog.custom.RowHandlerCustom"
+  rowHandlerParams:
+    param1: "a"
+    param2: "b"
+  replicatPolicies:
+  - name: "t_user_newname"
+    colums: ["userid", "newname", "reg_dttm", "mod_tmsp"]
+    
+dataSources:
+- !!org.apache.commons.dbcp2.BasicDataSource
+  url: jdbc:mysql://127.0.0.1:3306/target?autoReconnect=true&useSSL=false&sessionVariables=SQL_MODE='NO_AUTO_VALUE_ON_ZERO'
+  username: target
+  password: target
+  maxTotal: 30
+  maxWaitMillis: 100
+  validationQuery: SELECT 1
+  testOnBorrow: false
+  testOnReturn: false
+  testWhileIdle: true
+  timeBetweenEvictionRunsMillis: 60000
+  minEvictableIdleTimeMillis : 1200000
+  numTestsPerEvictionRun : 10
+```
+
+## start uldra-replicator
+```bash
+mvn install
+rm -rf binlog.info
+java -jar target/uldra-replicator-0.0.1.jar --config-file="uldra-config.yml"
+```
+
+
+## Test query
+```sql
+##############################
+## Insert source table: s_user
+##############################
+mysql> insert into origin.s_user values ('user01', 'user01-name', 'user01@email.com', '00000-01', 'street01', now(), now());
+mysql> insert into origin.s_user values ('user02', 'user02-name', 'user02@email.com', '00000-02', 'street02', now(), now());
+mysql> insert into origin.s_user values ('user03', 'user03-name', 'user03@email.com', '00000-03', 'street03', now(), now());
+mysql> insert into origin.s_user values ('user04', 'user04-name', 'user04@email.com', '00000-04', 'street04', now(), now());
+mysql> insert into origin.s_user values ('user05', 'user05-name', 'user05@email.com', '00000-05', 'street05', now(), now());
+mysql> insert into origin.s_user values ('user06', 'user06-name', 'user06@email.com', '00000-06', 'street06', now(), now());
+mysql> insert into origin.s_user values ('user07', 'user07-name', 'user07@email.com', '00000-07', 'street07', now(), now());
+mysql> insert into origin.s_user values ('user08', 'user08-name', 'user08@email.com', '00000-08', 'street08', now(), now());
+mysql> insert into origin.s_user values ('user09', 'user09-name', 'user09@email.com', '00000-09', 'street09', now(), now());
+
+## Result
+mysql> select * from target.t_user_newname;
++--------+----------------------+---------------------+---------------------+
+| userid | newname              | reg_dttm            | mod_tmsp            |
++--------+----------------------+---------------------+---------------------+
+| user01 | user01-name:street01 | 2021-04-22 21:03:24 | 2021-04-22 21:03:24 |
+| user02 | user02-name:street02 | 2021-04-22 21:03:24 | 2021-04-22 21:03:24 |
+| user03 | user03-name:street03 | 2021-04-22 21:03:24 | 2021-04-22 21:03:24 |
+| user04 | user04-name:street04 | 2021-04-22 21:03:24 | 2021-04-22 21:03:24 |
+| user05 | user05-name:street05 | 2021-04-22 21:03:24 | 2021-04-22 21:03:24 |
+| user06 | user06-name:street06 | 2021-04-22 21:03:24 | 2021-04-22 21:03:24 |
+| user07 | user07-name:street07 | 2021-04-22 21:03:24 | 2021-04-22 21:03:24 |
+| user08 | user08-name:street08 | 2021-04-22 21:03:24 | 2021-04-22 21:03:24 |
+| user09 | user09-name:street09 | 2021-04-22 21:03:24 | 2021-04-22 21:03:24 |
++--------+----------------------+---------------------+---------------------+
+9 rows in set (0.03 sec)
+
+##########################
+## Update source table
+##########################
+mysql> update origin.s_user set name = concat(userid, '-new') order by rand() limit 3;
+Query OK, 3 rows affected (0.01 sec)
+Rows matched: 3  Changed: 3  Warnings: 0
+
+## Result
+mysql> select * from target.t_user_newname;
++--------+----------------------+---------------------+---------------------+
+| userid | newname              | reg_dttm            | mod_tmsp            |
++--------+----------------------+---------------------+---------------------+
+| user01 | user01-name:street01 | 2021-04-22 21:03:24 | 2021-04-22 21:03:24 |
+| user02 | user02-name:street02 | 2021-04-22 21:03:24 | 2021-04-22 21:03:24 |
+| user03 | user03-name:street03 | 2021-04-22 21:03:24 | 2021-04-22 21:03:24 |
+| user04 | user04-new:street04  | 2021-04-22 21:03:24 | 2021-04-22 21:03:24 |
+| user05 | user05-new:street05  | 2021-04-22 21:03:24 | 2021-04-22 21:03:24 |
+| user06 | user06-name:street06 | 2021-04-22 21:03:24 | 2021-04-22 21:03:24 |
+| user07 | user07-name:street07 | 2021-04-22 21:03:24 | 2021-04-22 21:03:24 |
+| user08 | user08-new:street08  | 2021-04-22 21:03:24 | 2021-04-22 21:03:24 |
+| user09 | user09-name:street09 | 2021-04-22 21:03:24 | 2021-04-22 21:03:24 |
++--------+----------------------+---------------------+---------------------+
+9 rows in set (0.00 sec)
+
+##########################
+## Delete source table
+##########################
+mysql> delete from origin.s_user ;
+Query OK, 9 rows affected (0.01 sec)
+
+## Result
+mysql> select * from target.t_user_newname;
+Empty set (0.00 sec)
+```
