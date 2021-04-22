@@ -285,7 +285,7 @@ CREATE TABLE `t_user_all_info` (
   `addr` varchar(100) DEFAULT ' ',
   `vaild_yn` varchar(1) DEFAULT 'Y',
   `login_dttm` varchar(16) DEFAULT ' ',
-  `login_cnt` int DEFAULT '1',
+  `login_cnt` int DEFAULT '0',
   `reg_dttm` datetime,
   `mod_tmsp` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`userid`)
@@ -361,15 +361,15 @@ mysql> select * from target.t_user_all_info;
 +--------+-------------+------------------+----------+----------+----------+------------+-----------+---------------------+---------------------+
 | userid | name        | email            | phone    | addr     | vaild_yn | login_dttm | login_cnt | reg_dttm            | mod_tmsp            |
 +--------+-------------+------------------+----------+----------+----------+------------+-----------+---------------------+---------------------+
-| user01 | user01-name | user01@email.com | 00000-01 | street01 | Y        |            |         1 | 2021-04-22 18:45:23 | 2021-04-22 18:45:23 |
-| user02 | user02-name | user02@email.com | 00000-02 | street02 | Y        |            |         1 | 2021-04-22 18:45:23 | 2021-04-22 18:45:23 |
-| user03 | user03-name | user03@email.com | 00000-03 | street03 | Y        |            |         1 | 2021-04-22 18:45:23 | 2021-04-22 18:45:23 |
-| user04 | user04-name | user04@email.com | 00000-04 | street04 | Y        |            |         1 | 2021-04-22 18:45:23 | 2021-04-22 18:45:23 |
-| user05 | user05-name | user05@email.com | 00000-05 | street05 | Y        |            |         1 | 2021-04-22 18:45:23 | 2021-04-22 18:45:23 |
-| user06 | user06-name | user06@email.com | 00000-06 | street06 | Y        |            |         1 | 2021-04-22 18:45:23 | 2021-04-22 18:45:23 |
-| user07 | user07-name | user07@email.com | 00000-07 | street07 | Y        |            |         1 | 2021-04-22 18:45:23 | 2021-04-22 18:45:23 |
-| user08 | user08-name | user08@email.com | 00000-08 | street08 | Y        |            |         1 | 2021-04-22 18:45:23 | 2021-04-22 18:45:23 |
-| user09 | user09-name | user09@email.com | 00000-09 | street09 | Y        |            |         1 | 2021-04-22 18:45:24 | 2021-04-22 18:45:24 |
+| user01 | user01-name | user01@email.com | 00000-01 | street01 | Y        |            |         0 | 2021-04-22 18:45:23 | 2021-04-22 18:45:23 |
+| user02 | user02-name | user02@email.com | 00000-02 | street02 | Y        |            |         0 | 2021-04-22 18:45:23 | 2021-04-22 18:45:23 |
+| user03 | user03-name | user03@email.com | 00000-03 | street03 | Y        |            |         0 | 2021-04-22 18:45:23 | 2021-04-22 18:45:23 |
+| user04 | user04-name | user04@email.com | 00000-04 | street04 | Y        |            |         0 | 2021-04-22 18:45:23 | 2021-04-22 18:45:23 |
+| user05 | user05-name | user05@email.com | 00000-05 | street05 | Y        |            |         0 | 2021-04-22 18:45:23 | 2021-04-22 18:45:23 |
+| user06 | user06-name | user06@email.com | 00000-06 | street06 | Y        |            |         0 | 2021-04-22 18:45:23 | 2021-04-22 18:45:23 |
+| user07 | user07-name | user07@email.com | 00000-07 | street07 | Y        |            |         0 | 2021-04-22 18:45:23 | 2021-04-22 18:45:23 |
+| user08 | user08-name | user08@email.com | 00000-08 | street08 | Y        |            |         0 | 2021-04-22 18:45:23 | 2021-04-22 18:45:23 |
+| user09 | user09-name | user09@email.com | 00000-09 | street09 | Y        |            |         0 | 2021-04-22 18:45:24 | 2021-04-22 18:45:24 |
 +--------+-------------+------------------+----------+----------+----------+------------+-----------+---------------------+---------------------+
 9 rows in set (0.01 sec)
 
