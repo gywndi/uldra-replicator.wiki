@@ -427,6 +427,53 @@ mysql> select * from target.t_user_all_info;
 +--------+-------------+------------------+----------+----------+----------+--------------+-----------+---------------------+---------------------+
 9 rows in set (0.01 sec)
 
+#####################################
+## Delete source tables
+#####################################
+
+## Delete s_user
+mysql> delete from origin.s_user;
+Query OK, 9 rows affected (0.00 sec)
+
+## Result
+mysql> select * from target.t_user_all_info;
++--------+------+-------+-------+------+----------+--------------+-----------+----------+----------+
+| userid | name | email | phone | addr | vaild_yn | login_dttm   | login_cnt | reg_dttm | mod_tmsp |
++--------+------+-------+-------+------+----------+--------------+-----------+----------+----------+
+| user01 |      |       |       |      | Y        | 201901010714 |         1 | NULL     | NULL     |
+| user02 |      |       |       |      | Y        | 201902120924 |         0 | NULL     | NULL     |
+| user03 |      |       |       |      | Y        | 202003230134 |         0 | NULL     | NULL     |
+| user04 |      |       |       |      | Y        | 202004040744 |         0 | NULL     | NULL     |
+| user05 |      |       |       |      | Y        | 202005150854 |         1 | NULL     | NULL     |
+| user06 |      |       |       |      | Y        | 202006261904 |         0 | NULL     | NULL     |
+| user07 |      |       |       |      | Y        | 202007041014 |         0 | NULL     | NULL     |
+| user08 |      |       |       |      | Y        | 202101151124 |         1 | NULL     | NULL     |
+| user09 |      |       |       |      | Y        | 202102271234 |         0 | NULL     | NULL     |
++--------+------+-------+-------+------+----------+--------------+-----------+----------+----------+
+9 rows in set (0.01 sec)
+
+
+## Delete s_user_status
+mysql> delete from  origin.s_user_status;
+Query OK, 9 rows affected (0.00 sec)
+
+## Result
+mysql> select * from target.t_user_all_info;
++--------+------+-------+-------+------+----------+------------+-----------+----------+----------+
+| userid | name | email | phone | addr | vaild_yn | login_dttm | login_cnt | reg_dttm | mod_tmsp |
++--------+------+-------+-------+------+----------+------------+-----------+----------+----------+
+| user01 |      |       |       |      | Y        |            |         0 | NULL     | NULL     |
+| user02 |      |       |       |      | Y        |            |         0 | NULL     | NULL     |
+| user03 |      |       |       |      | Y        |            |         0 | NULL     | NULL     |
+| user04 |      |       |       |      | Y        |            |         0 | NULL     | NULL     |
+| user05 |      |       |       |      | Y        |            |         0 | NULL     | NULL     |
+| user06 |      |       |       |      | Y        |            |         0 | NULL     | NULL     |
+| user07 |      |       |       |      | Y        |            |         0 | NULL     | NULL     |
+| user08 |      |       |       |      | Y        |            |         0 | NULL     | NULL     |
+| user09 |      |       |       |      | Y        |            |         0 | NULL     | NULL     |
++--------+------+-------+-------+------+----------+------------+-----------+----------+----------+
+9 rows in set (0.00 sec)
+
 ```
 
 # Data transfer to Shard DB
