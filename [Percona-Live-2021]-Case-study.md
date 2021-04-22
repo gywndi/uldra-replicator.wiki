@@ -244,7 +244,9 @@ Empty set (0.00 sec)
 
 ```
 
-# Merge data for delivery## Table schema
+# Merge data for delivery
+
+## Table schema
 ```sql
 ## origin schema
 DROP DATABASE IF EXISTS origin;
