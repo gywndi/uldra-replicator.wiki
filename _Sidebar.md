@@ -1,2 +1,1 @@
-- [Percona Live 2021]
-  - [Separate data for delivery]([Percona Live] Separate data for delivery)
+- [Getting started](https://github.com/sysown/proxysql/wiki#getting-started)
