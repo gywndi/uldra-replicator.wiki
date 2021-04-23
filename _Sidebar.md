@@ -1,6 +1,6 @@
 - [Getting started](https://github.com/gywndi/uldra-replicator/wiki)
 - [Percona Live 2021]([Percona-Live-2021]-Case-study)
-  - [Separate data for delivery]([Percona-Live-2021]-Case-study#Separate-data-for-delivery)
+  - [Separate data for delivery]([Percona-Live-2021]-Case-study#Separate-data)
   - [Merge data for delivery]([Percona-Live-2021]-Case-study#Merge-data-for-delivery)
   - [Data transfer to Shard DB]([Percona-Live-2021]-Case-study#Data-transfer-to-Shard-DB)
   - [Change content while passing data]([Percona-Live-2021]-Case-study#Change-content-while-passing-data)
