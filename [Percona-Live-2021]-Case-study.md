@@ -32,7 +32,7 @@ ls -al target/uldra-replicator-0.0.1.jar
 -rw-r--r--  1 chan  staff  16795166  4 24 13:04 target/uldra-replicator-0.0.1.jar
 ```
 
-# Separate data for delivery
+# Separate data
 
 ## Table schema
 ```sql
