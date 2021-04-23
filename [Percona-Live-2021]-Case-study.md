@@ -244,7 +244,7 @@ Empty set (0.00 sec)
 
 ```
 
-# Merge data for delivery
+# Merge data
 
 ## Table schema
 ```sql
@@ -476,7 +476,7 @@ mysql> select * from target.t_user_all_info;
 
 ```
 
-# Data transfer to Shard DB
+# Transfer to Shard
 
 ## Table schema
 ```sql
@@ -735,7 +735,7 @@ mysql> select * from target02.t_user_name;
 Empty set (0.00 sec)
 ```
 
-# Change content while passing data
+# Change content
 
 ## Table schema
 ```sql
