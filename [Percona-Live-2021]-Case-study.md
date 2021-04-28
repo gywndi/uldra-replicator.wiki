@@ -37,6 +37,8 @@ ls -al target/uldra-replicator-0.0.1.jar
 
 # Separate data
 
+<img src="https://raw.githubusercontent.com/wiki/gywndi/uldra-replicator/images/separate-data.png" alt="Separate data" width="600px">
+
 ## Table schema
 ```sql
 ## origin schema
