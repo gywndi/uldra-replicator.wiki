@@ -252,6 +252,8 @@ Empty set (0.00 sec)
 
 # Merge data
 
+<img src="images/merge-data.png" alt="Merge data" width="600px">
+
 ## Table schema
 ```sql
 ## origin schema
@@ -484,6 +486,8 @@ mysql> select * from target.t_user_all_info;
 ```
 
 # Transfer to Shard
+
+<img src="images/transfer-to-shard.png" alt="Transfer to shard" width="600px">
 
 ## Table schema
 ```sql
@@ -745,6 +749,8 @@ Empty set (0.00 sec)
 ```
 
 # Change content
+
+<img src="images/change-content.png" alt="Change content" width="600px">
 
 ## Table schema
 ```sql
